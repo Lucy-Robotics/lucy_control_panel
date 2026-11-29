@@ -18,6 +18,7 @@ import { useRosConnection } from '../../hooks/useRosConnection.hook.ts';
 import './configuration.switch.css';
 import { ActivateConfigureWorkflowModal } from './components/ActivateConfigureWorkflowModal.tsx';
 import { useHardwareConfiguration } from './hooks/useHardwareConfiguration.tsx';
+import { missingPhysicalLimits } from './model/physicalLimits.ts';
 
 const { Text, Title } = Typography;
 const { useBreakpoint } = Grid;
@@ -26,6 +27,7 @@ const ConfigurationPage = () => {
     const hw = useHardwareConfiguration();
     const { isConnecting } = useRosConnection();
     const editorLocked = hw.editorLocked;
+    const uncalibrated = missingPhysicalLimits(hw.yamlDoc);
     // The page header is `position: sticky; top: 0`, so the actuator table header has to park below it.
     const headerHeight = useContext(HeaderHeightContext);
     const screens = useBreakpoint();
@@ -101,7 +103,7 @@ const ConfigurationPage = () => {
                             title={
                                 hw.serverFlashedAt
                                     ? `Last successful pipeline flash (UTC): ${hw.serverFlashedAt}`
-                                    : 'Preset last written to boards via configure_pipeline flash (from active_meta / config/get)'
+                                    : 'Preset last written to boards via configure_pipeline flash (from active.yaml meta / config/get)'
                             }
                         />
                     </div>
@@ -208,6 +210,23 @@ const ConfigurationPage = () => {
                                 </Text>
                             ) : null}
                         </div>
+                    }
+                    showIcon
+                />
+            ) : null}
+
+            {uncalibrated.length > 0 ? (
+                <Alert
+                    type="warning"
+                    style={{ marginBottom: 12 }}
+                    message="CALIBRATION REQUISE"
+                    description={
+                        <>
+                            No physical limits (offset, min, max, default) for{' '}
+                            <Text code>{uncalibrated.join(', ')}</Text>. On real hardware ros2_control stays off
+                            until every enabled actuator has them: run the calibration wizard, or enter them below,
+                            then save and activate.
+                        </>
                     }
                     showIcon
                 />

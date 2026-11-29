@@ -56,7 +56,7 @@ export interface HardwareYamlConfigManagerProps {
     sensorPressureCount: number;
     savedConfigNames: string[];
     activeConfigName: string;
-    /** Last pipeline-flashed preset (from config/get / active_meta); shown in load list. */
+    /** Last pipeline-flashed preset (from config/get / active.yaml meta); shown in load list. */
     flashedConfigName: string;
     configListLoading: boolean;
     /** Selection used by ACTIVATE workflow on the parent page */
@@ -405,7 +405,7 @@ export const HardwareYamlConfigManager: React.FC<HardwareYamlConfigManagerProps>
                                             <Space size={4}>
                                                 <CloudDownloadOutlined style={{ color: UI_TEXT_SUBTLE }} />
                                                 <Text style={{ color: UI_TEXT_SUBTLE, fontSize: 12 }}>
-                                                    config/hardware/configs/{name}.yaml
+                                                    hardware/configs/{name}.yaml
                                                 </Text>
                                             </Space>
                                         }

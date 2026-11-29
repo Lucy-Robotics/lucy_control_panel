@@ -18,7 +18,7 @@ export interface GetConfigResponse {
     robot_package: string;
     config_name: string;
     config_yaml: string;
-    /** Preset last successfully flashed (from active_meta.yaml); empty if none. */
+    /** Preset last successfully flashed (from the `meta:` block of active.yaml); empty if none. */
     flashed_config_name: string;
     /** ISO-8601 UTC from server; empty if none. */
     flashed_at: string;

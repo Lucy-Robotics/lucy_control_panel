@@ -32,6 +32,7 @@ import { parseMeshGlb } from '../Services/meshes/parseMeshGlb';
 import { useMeshQuality } from './useMeshQuality';
 import { baseFirstOrder, urdfMeshDepths } from '../Utils/urdfMeshDepths';
 
+const LOADING_REDRAW_MS = 250;
 /** How long to wait for `/robot_description` before surfacing a hint to the user. */
 const ROBOT_DESCRIPTION_TIMEOUT_MS = 20000;
 /** Concurrent mesh fetches for STL/OBJ — keep low; multi-MB responses share one websocket. */
@@ -222,7 +223,7 @@ export function useRobotModel(): UseRobotModelReturn {
                         done(null as unknown as Parameters<typeof done>[0], e instanceof Error ? e : new Error(lastError));
                     } finally {
                         completed++;
-                        progressTimer ??= window.setTimeout(showProgress, 0);
+                        progressTimer ??= window.setTimeout(showProgress, LOADING_REDRAW_MS);
                     }
                 });
                 if (/\.(stl|obj)$/i.test(path)) largeCount++;

@@ -35,7 +35,7 @@ import { useCloseOnRosDisconnect } from '../hooks/useCloseOnRosDisconnect.ts';
 import { useRobotSelection } from '../hooks/useRobotSelection.ts';
 import { useStackStatus } from '../hooks/useStackStatus.ts';
 import { usePublishTargetPose } from '../hooks/usePublishTargetPose.ts';
-import { useActiveHardwareRos } from '../contexts/ActiveHardwareRosContext';
+import { useActiveHardwareRos } from '../hooks/useActiveHardwareRos';
 
 import type { JointControlState } from '../Constants/robotTypes';
 import {

@@ -20,7 +20,7 @@ import {
 import { ThemeModal } from './ThemeModal';
 import { useRosConnection } from '../hooks/useRosConnection.hook';
 import { getOriginRosUrl } from '../Services/ros/ros.service';
-import { useActiveHardwareRos } from '../contexts/ActiveHardwareRosContext';
+import { useActiveHardwareRos } from '../hooks/useActiveHardwareRos';
 import {
     UI_ACCENT_BLUE,
     UI_ACCENT_GREEN,

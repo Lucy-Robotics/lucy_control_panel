@@ -4,7 +4,7 @@
  */
 
 import type { MessageInstance } from 'antd/es/message/interface';
-import type { ActiveHardwareFetchResult } from '../../../contexts/ActiveHardwareRosContext.tsx';
+import type { ActiveHardwareFetchResult } from '../../../hooks/useActiveHardwareRos';
 
 export interface HardwareConfigEditorParams {
     messageApi: MessageInstance;

@@ -18,7 +18,7 @@ export type ActiveHardwareFetchResult = ActiveHardwareFetchOk | ActiveHardwareFe
 export interface ActiveHardwareRosContextValue {
     /** ROS package wired on lucy_config_pipeline (echo of GetConfig.robot_package); empty until fetched. */
     serverRobotPackage: string;
-    /** Parsed active.yaml / pipeline active preset — system truth after successful fetch; cleared when disconnected. */
+    /** Parsed active.yaml / pipeline active preset, system truth after successful fetch; cleared when disconnected. */
     activeHardwareDoc: Record<string, unknown> | null;
     /** Specs of the motors the active config uses, keyed by motor ref (GetConfig.motors_yaml). */
     motorSpecs: MotorSpecs;
@@ -37,13 +37,13 @@ export interface ActiveHardwareRosContextValue {
     servoControlAvailable: boolean;
     activeHardwareLoading: boolean;
     activeHardwareError: string | null;
-    /** Increments on each successful `config/get` active fetch — editors may gate hydration on this. */
+    /** Increments on each successful `config/get` active fetch, editors may gate hydration on this. */
     activeHardwareFetchEpoch: number;
     /** Calls `/config/get` with empty name; updates shared snapshot used by control + configuration pages. */
     refetchActiveHardware: () => Promise<ActiveHardwareFetchResult>;
     /** Non-empty robot_package strings from Config/get should be mirrored here (named loads too). */
     recordServerRobotPackage: (robotPackage: string) => void;
-    /** `/config/get` also returns flashed preset meta — keep toolbar FLASHED in sync on named loads. */
+    /** `/config/get` also returns flashed preset meta, keep toolbar FLASHED in sync on named loads. */
     recordServerFlashedMeta: (flashedConfigName: string, flashedAtIso: string) => void;
 }
 

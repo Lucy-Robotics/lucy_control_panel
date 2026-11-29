@@ -5,7 +5,7 @@
 
 import type { MessageInstance } from 'antd/es/message/interface';
 import { useCallback, useState } from 'react';
-import type { ActiveHardwareFetchResult } from '../../../contexts/ActiveHardwareRosContext.tsx';
+import type { ActiveHardwareFetchResult } from '../../../hooks/useActiveHardwareRos';
 import { HardwareConfigHandler } from '../../../Services/ros/handlers/HardwareConfig.handler.ts';
 import { mapStructuredValidationErrors } from '../../../Utils/hardwareConfigServerErrors.ts';
 import { parseHardwareConfigYaml, stringifyHardwareConfigYaml } from '../../../Utils/hardwareConfigYaml.ts';

@@ -8,7 +8,7 @@ import { MESH_QUALITIES } from '../Constants/meshQuality';
 import { UI_TEXT_PRIMARY_ON_DARK, UI_TEXT_SECONDARY_MUTED } from '../Constants/uiTheme.ts';
 import { autoMeshQuality, parseMeshQualitySetting, setMeshQualitySetting, useMeshQualitySetting } from '../hooks/useMeshQuality';
 
-const LABELS = { full: 'Full', balanced: 'Balanced (≤1 mm)', light: 'Light (≤2 mm)' } as const;
+const LABELS = { full: 'Full', light: 'Light (≤2 mm)' } as const;
 
 export const MeshQualitySelect: React.FC = () => {
     const setting = useMeshQualitySetting();

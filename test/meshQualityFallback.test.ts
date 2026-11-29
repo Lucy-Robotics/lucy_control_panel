@@ -48,7 +48,7 @@ test('after the fallback no later call sends quality', async () => {
     await MeshHandler.getMesh('a.dae', 'light');
     sent.length = 0;
     await MeshHandler.getMesh('b.dae', 'full');
-    await MeshHandler.getMesh('c.dae', 'balanced');
+    await MeshHandler.getMesh('c.dae', 'light');
     assert.deepEqual(sent, [{ path: 'b.dae' }, { path: 'c.dae' }]);
 });
 

@@ -9,8 +9,8 @@ import { test } from 'node:test';
 const { parseMeshQualitySetting, resolveMeshQuality } = await import('../src/hooks/useMeshQuality.ts');
 
 test('unknown stored values fall back to auto and known ones are kept', () => {
-    for (const bad of [null, '', 'ultra', 'AUTO', 'Full']) assert.equal(parseMeshQualitySetting(bad), 'auto');
-    for (const good of ['full', 'balanced', 'light'] as const) assert.equal(parseMeshQualitySetting(good), good);
+    for (const bad of [null, '', 'ultra', 'AUTO', 'Full', 'balanced']) assert.equal(parseMeshQualitySetting(bad), 'auto');
+    for (const good of ['full', 'light'] as const) assert.equal(parseMeshQualitySetting(good), good);
 });
 
 test('auto picks light on a software renderer and full on a real GPU', () => {
@@ -22,6 +22,5 @@ test('auto picks light on a software renderer and full on a real GPU', () => {
 
 test('an explicit quality wins over the renderer', () => {
     assert.equal(resolveMeshQuality('full', 'SwiftShader'), 'full');
-    assert.equal(resolveMeshQuality('balanced', 'SwiftShader'), 'balanced');
     assert.equal(resolveMeshQuality('light', 'NVIDIA GeForce'), 'light');
 });

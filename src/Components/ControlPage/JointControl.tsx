@@ -7,7 +7,7 @@ import React, { useMemo, useCallback, useState, useEffect, useContext } from 're
 import { Card, Slider, InputNumber, Typography, Space, Button, Tooltip } from 'antd';
 import { setJointTorqueEnabled, useDisabledJoints } from '../../hooks/useDisabledJoints';
 import { useGazeboRunning } from '../../hooks/useGazeboRunning.hook';
-import { useActiveHardwareRos } from '../../contexts/ActiveHardwareRosContext';
+import { useActiveHardwareRos } from '../../hooks/useActiveHardwareRos';
 import { ReloadOutlined } from '@ant-design/icons';
 import type { JointControlState } from '../../Constants/robotTypes.ts';
 import { CONTROL_OFF_HINT, ReadOnlyHint } from './ReadOnlyHint.tsx';

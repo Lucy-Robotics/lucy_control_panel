@@ -22,36 +22,31 @@ export function isMockHardware(urdfXml: string): boolean {
     return /<param\s+name="publish_actuators"\s*>\s*false\s*</.test(urdfXml);
 }
 
-function jointSpaceLimit(lim: JointLimitRad, urdf: UrdfJointLimitRad | undefined): JointLimitRad {
-    // Servo travel seen as joint angles (an inverted servo swaps its ends), cut to the URDF range.
-    const a = servoRadToJointRad(lim.minRad, lim.mapping);
-    const b = servoRadToJointRad(lim.maxRad, lim.mapping);
-    const lower = Math.max(urdf?.lowerRad ?? -Infinity, Math.min(a, b));
-    const upper = Math.min(urdf?.upperRad ?? Infinity, Math.max(a, b));
-    const [minRad, maxRad] = lower < upper ? [lower, upper] : [Math.min(a, b), Math.max(a, b)];
-    const rest = servoRadToJointRad(lim.defaultRad, lim.mapping);
+const UNBOUNDED_JOINT_RANGE_RAD: UrdfJointLimitRad = { lowerRad: -Math.PI, upperRad: Math.PI };
+
+function jointSpaceLimit(lim: JointLimitRad | undefined, urdf: UrdfJointLimitRad | undefined): JointLimitRad {
+    let range = urdf ?? UNBOUNDED_JOINT_RANGE_RAD;
+    if (!urdf && lim) {
+        const a = servoRadToJointRad(lim.minRad, lim.mapping);
+        const b = servoRadToJointRad(lim.maxRad, lim.mapping);
+        range = { lowerRad: Math.min(a, b), upperRad: Math.max(a, b) };
+    }
+    const rest = lim ? servoRadToJointRad(lim.defaultRad, lim.mapping) : 0;
     return {
-        minRad,
-        maxRad,
-        defaultRad: Math.min(maxRad, Math.max(minRad, rest)),
+        minRad: range.lowerRad,
+        maxRad: range.upperRad,
+        defaultRad: Math.min(range.upperRad, Math.max(range.lowerRad, rest)),
         mapping: DEFAULT_ACTUATOR_MAPPING,
     };
 }
 
-/**
- * Production mode: every joint's limits become joint angles (the reachable URDF range) with an identity
- * mapping, so sliders, commands, feedback and the gizmo all work in
- * URDF angles. The hardware interface still applies offset / direction / scale and clamps to
- * the servo travel, so INVERTED servos move the same way as the others.
- */
 export function toJointSpace(
     configs: ControllerJointConfig[],
     urdfLimits: Map<string, UrdfJointLimitRad>,
 ): ControllerJointConfig[] {
     return configs.map((c) => {
-        if (!c.jointLimits) return c;
         const jointLimits = Object.fromEntries(
-            Object.entries(c.jointLimits).map(([name, lim]) => [name, jointSpaceLimit(lim, urdfLimits.get(name))]),
+            c.joints.map((name) => [name, jointSpaceLimit(c.jointLimits?.[name], urdfLimits.get(name))]),
         );
         return { ...c, jointLimits };
     });

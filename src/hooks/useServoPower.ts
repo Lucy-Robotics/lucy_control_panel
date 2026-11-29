@@ -7,7 +7,7 @@ import { useMemo } from 'react';
 import { subscribeToJointVoltages } from '../Services/ros/handlers/DynamicJointState.handler';
 import { servoPowerOf, type ServoPower } from '../Utils/servoPower.utils';
 import { motorValuesByJoint } from '../Utils/motorSpecs';
-import { useActiveHardwareRos } from '../contexts/ActiveHardwareRosContext';
+import { useActiveHardwareRos } from './useActiveHardwareRos';
 import { useChangedJointReadings } from './useThrottledJointReadings';
 import { useGazeboRunning } from './useGazeboRunning.hook';
 

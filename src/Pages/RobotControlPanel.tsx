@@ -45,7 +45,7 @@ import { atOpenness, jointOpenness } from '../Utils/jointOpenness.ts';
 import { usePublishTargetPose } from '../hooks/usePublishTargetPose.ts';
 import type { JointPositions } from '../Utils/jointStateMessage.ts';
 import { usePhoneOrientation } from '../hooks/usePhoneOrientation.ts';
-import { useActiveHardwareRos } from '../contexts/ActiveHardwareRosContext';
+import { useActiveHardwareRos } from '../hooks/useActiveHardwareRos';
 import { useSyncDisabledJoints } from '../hooks/useDisabledJoints';
 import { useHardwareWarnings, useUnreachableBoards } from '../hooks/useHardwareWarnings';
 

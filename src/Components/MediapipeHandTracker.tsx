@@ -8,7 +8,7 @@ import React, { useEffect, useMemo, useRef } from "react";
 import Webcam from "react-webcam";
 import { drawConnectors, drawLandmarks, HAND_CONNECTIONS, Hands } from "../Utils/mediapipe";
 import { ControlMode, controlModeForRobotPackage, HANDS_MODEL_CONFIG, MEDIAPIPE_HANDS_URL } from "../Constants/MediaPipe";
-import { useActiveHardwareRos } from "../contexts/ActiveHardwareRosContext";
+import { useActiveHardwareRos } from "../hooks/useActiveHardwareRos";
 import { clawOpenness, fingerFlex, thumbFlex, type FingerPoints } from "../Utils/handFlex";
 import { oneEuroFilter, type OneEuroFilter } from "../Utils/oneEuroFilter";
 import { handOverlayStyle, handSizePx } from "../Utils/handOverlay";

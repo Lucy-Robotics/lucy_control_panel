@@ -31,6 +31,7 @@ import { base64ToUint8Array, decodeStlPayload } from '../Utils/mesh.utils';
 import { parseMeshGlb } from '../Services/meshes/parseMeshGlb';
 import { useMeshQuality } from './useMeshQuality';
 import { lastFrameCostMs } from '../Utils/frameCost';
+import { baseFirstOrder, urdfMeshDepths } from '../Utils/urdfMeshDepths';
 
 /** How long to wait for `/robot_description` before surfacing a hint to the user. */
 const ROBOT_DESCRIPTION_TIMEOUT_MS = 20000;
@@ -162,8 +163,11 @@ export function useRobotModel(): UseRobotModelReturn {
                 setLoadingStatus(`Loading meshes (${completed}/${total})…`);
             };
 
+            const depthOf = urdfMeshDepths(urdf);
+            const taskPaths: string[] = [];
             const loader = new URDFLoader();
             loader.loadMeshCb = (path, _manager, done) => {
+                taskPaths.push(path);
                 tasks.push(async () => {
                     if (stale()) return;
                     try {
@@ -229,6 +233,7 @@ export function useRobotModel(): UseRobotModelReturn {
             };
             const loadedRobot = loader.parse(urdf);
             total = tasks.length;
+            tasks.splice(0, tasks.length, ...baseFirstOrder(taskPaths, depthOf).map((i) => tasks[i]));
 
             // Reveal the model now so its meshes stream into the live scene as
             // they arrive — the robot is a shared scene graph that keeps mutating

@@ -23,3 +23,10 @@ test('a document without actuators reports nothing', () => {
     assert.deepEqual(missingPhysicalLimits(null), []);
     assert.deepEqual(missingPhysicalLimits({}), []);
 });
+
+test('an actuator without a usable id is reported as unknown', () => {
+    assert.deepEqual(missingPhysicalLimits({ actuators: [{ id: ' ' }, { id: 3 }, 'not a mapping'] }), [
+        '<unknown>',
+        '<unknown>',
+    ]);
+});

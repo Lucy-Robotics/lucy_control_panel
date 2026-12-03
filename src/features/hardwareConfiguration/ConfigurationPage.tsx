@@ -101,7 +101,7 @@ const ConfigurationPage = () => {
                             title={
                                 hw.serverFlashedAt
                                     ? `Last successful pipeline flash (UTC): ${hw.serverFlashedAt}`
-                                    : 'Preset last written to boards via configure_pipeline flash (from active_meta / config/get)'
+                                    : 'Preset last written to boards via configure_pipeline flash (from active.yaml meta / config/get)'
                             }
                         />
                     </div>

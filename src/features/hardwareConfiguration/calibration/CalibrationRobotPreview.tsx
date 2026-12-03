@@ -30,6 +30,8 @@ export interface CalibrationRobotPreviewProps {
     loading?: boolean;
     /** Joint to sweep through its range as a demonstration. */
     demoJoint?: string | null;
+    pose?: Map<string, number>;
+    focusJoint?: string | null;
 }
 
 const DEMO_FRAME_MS = 40;
@@ -57,6 +59,8 @@ export const CalibrationRobotPreview: React.FC<CalibrationRobotPreviewProps> = (
     robot,
     loading = false,
     demoJoint = null,
+    pose,
+    focusJoint = null,
 }) => {
     const colors = useThemeColors3D();
     const [demoValue, setDemoValue] = useState(0);
@@ -91,11 +95,13 @@ export const CalibrationRobotPreview: React.FC<CalibrationRobotPreviewProps> = (
 
     const jointAngles = useMemo(() => {
         const angles = new Map<string, number>(defaultPose);
+        pose?.forEach((value, name) => angles.set(name, value));
         if (demoJoint) angles.set(demoJoint, demoValue);
         return angles;
-    }, [defaultPose, demoJoint, demoValue]);
+    }, [defaultPose, pose, demoJoint, demoValue]);
 
-    const selected = robot && demoJoint ? childLinkName(robot, demoJoint) : null;
+    const highlighted = demoJoint ?? focusJoint;
+    const selected = robot && highlighted ? childLinkName(robot, highlighted) : null;
 
     return (
         <div

@@ -17,7 +17,6 @@ import { HeaderHeightContext } from '../../contexts/HeaderHeightContext.ts';
 import { useRosConnection } from '../../hooks/useRosConnection.hook.ts';
 import './configuration.switch.css';
 import { ActivateConfigureWorkflowModal } from './components/ActivateConfigureWorkflowModal.tsx';
-import { UncalibratedActuatorsAlert } from './components/UncalibratedActuatorsAlert.tsx';
 import { useHardwareConfiguration } from './hooks/useHardwareConfiguration.tsx';
 
 const { Text, Title } = Typography;
@@ -213,8 +212,6 @@ const ConfigurationPage = () => {
                     showIcon
                 />
             ) : null}
-
-            <UncalibratedActuatorsAlert doc={hw.yamlDoc} />
 
             {hw.urdfWarnings.length > 0 ? (
                 <Alert

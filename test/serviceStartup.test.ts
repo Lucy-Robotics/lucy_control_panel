@@ -26,6 +26,17 @@ test('a service that appears after a few tries returns its result, waiting one s
     assert.deepEqual(delays, [SERVICE_STARTUP_STEP_MS, SERVICE_STARTUP_STEP_MS, SERVICE_STARTUP_STEP_MS]);
 });
 
+test('without an injected sleep, the next try comes only after a real SERVICE_STARTUP_STEP_MS pause', async () => {
+    const callTimes: number[] = [];
+    const result = await callOnceServiceIsUp(async () => {
+        callTimes.push(performance.now());
+        if (callTimes.length < 2) throw missing();
+        return 'config';
+    });
+    assert.equal(result, 'config');
+    assert.ok(callTimes[1] - callTimes[0] >= SERVICE_STARTUP_STEP_MS - 5, `retried after ${callTimes[1] - callTimes[0]} ms`);
+});
+
 test('any other error is thrown at once, no wait', async () => {
     for (const message of ['Service /config/get timed out after 5000ms', 'ROS bridge is not connected.']) {
         const { delays, sleep } = harness();

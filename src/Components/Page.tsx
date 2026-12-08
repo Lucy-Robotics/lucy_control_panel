@@ -89,12 +89,12 @@ export const Page: React.FC<PageProps> = ({
               minHeight: 32,
             }}>
               {title && (
-                <div style={{ flexShrink: 0, whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: isMobile ? 2 : 3 }}>
+                <div style={{ flexShrink: 0, whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: isMobile ? 4 : 4.5 }}>
                   <img
                     src="/logo.png"
                     alt="Lucy"
                     style={{
-                      height: isMobile ? 12 : 16,
+                      height: isMobile ? 15.5 : 18.5,
                       width: 'auto',
                       objectFit: 'contain',
                       display: 'block',

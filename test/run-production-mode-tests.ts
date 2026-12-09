@@ -15,7 +15,7 @@ const pinkyMapping = { offsetRad: 170 * DEG, direction: -1, scale: 0.45769 };
 const indexMapping = { offsetRad: 0, direction: 1, scale: 0.57384 };
 const configs = [{
     topic: '/right_controller/joint_trajectory',
-    joints: ['pinky', 'index', 'no_urdf', 'narrow', 'disjoint'],
+    joints: ['pinky', 'index', 'no_urdf', 'narrow', 'disjoint', 'uncalibrated', 'bare'],
     defaultCategory: 'Right',
     jointLimits: {
         pinky: { minRad: 0, maxRad: 170 * DEG, defaultRad: 170 * DEG, mapping: pinkyMapping },
@@ -31,6 +31,7 @@ const urdf = new Map([
     ['index', { lowerRad: 0, upperRad: 1.302 }],
     ['narrow', { lowerRad: -0.5, upperRad: 1.5 }],
     ['disjoint', { lowerRad: -1.5, upperRad: -1 }],
+    ['uncalibrated', { lowerRad: -2, upperRad: 2.07 }],
 ]);
 
 const [joint] = toJointSpace(configs, urdf);
@@ -41,14 +42,22 @@ close(pinky.maxRad, 1.358);
 close(pinky.defaultRad, 0);
 assert.deepEqual(pinky.mapping, { offsetRad: 0, direction: 1, scale: 1 });
 close(joint.jointLimits!.index.maxRad, 1.302);
-// URDF joint sliders stop where the servo travel ends, inside the URDF range.
-close(joint.jointLimits!.narrow.minRad, 0);
-close(joint.jointLimits!.narrow.maxRad, servoRadToJointRad(60 * DEG, indexMapping));
-// A servo travel outside the URDF range keeps the travel rather than an empty slider.
-close(joint.jointLimits!.disjoint.minRad, 0);
-close(joint.jointLimits!.disjoint.maxRad, servoRadToJointRad(60 * DEG, indexMapping));
-// Without URDF limits the servo travel, seen as joint angles, bounds the slider.
+close(joint.jointLimits!.narrow.minRad, -0.5);
+close(joint.jointLimits!.narrow.maxRad, 1.5);
+close(joint.jointLimits!.disjoint.minRad, -1.5);
+close(joint.jointLimits!.disjoint.maxRad, -1);
+close(joint.jointLimits!.disjoint.defaultRad, -1);
 close(joint.jointLimits!.no_urdf.maxRad, servoRadToJointRad(Math.PI, indexMapping));
+const uncalibrated = joint.jointLimits!.uncalibrated;
+close(uncalibrated.minRad, -2);
+close(uncalibrated.maxRad, 2.07);
+close(uncalibrated.defaultRad, 0);
+assert.deepEqual(uncalibrated.mapping, { offsetRad: 0, direction: 1, scale: 1 });
+close(joint.jointLimits!.bare.minRad, -Math.PI);
+close(joint.jointLimits!.bare.maxRad, Math.PI);
+close(joint.jointLimits!.bare.defaultRad, 0);
+const [fresh] = toJointSpace([{ topic: '/t', joints: ['uncalibrated'], defaultCategory: 'C' }], urdf);
+close(fresh.jointLimits!.uncalibrated.maxRad, 2.07);
 
 // Switching modes carries a slider value through both mappings: the servo does not move.
 const servoBefore = 40 * DEG;

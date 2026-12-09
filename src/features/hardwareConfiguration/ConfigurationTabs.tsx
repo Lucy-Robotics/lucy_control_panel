@@ -17,6 +17,7 @@ import { CalibrationWizard } from './calibration/CalibrationWizard.tsx';
 import { isSimulatedArm } from './calibration/simulatedArm.ts';
 import { useCalibrationSession } from './calibration/useCalibrationSession.ts';
 import ConfigurationPage from './ConfigurationPage.tsx';
+import { OffsetTrimTab } from './offsets/OffsetTrimTab.tsx';
 
 /** The robot package wired on the config services, or '' until they answer. */
 function useRobotPackage(): string {
@@ -52,7 +53,7 @@ const ConfigurationTabs = () => {
 
     return (
         <Tabs
-            className={tab === 'calibrate' ? 'lucy-config-tabs lucy-config-tabs--fill' : 'lucy-config-tabs'}
+            className={tab === 'calibrate' || tab === 'offsets' ? 'lucy-config-tabs lucy-config-tabs--fill' : 'lucy-config-tabs'}
             // The viewport under the header, minus the page's own top and bottom margin
             // (same `screenPadding * 2` the control page subtracts for the same reason).
             style={{ height: `calc(100dvh - ${headerHeight}px - ${screenPadding * 2}px)` }}
@@ -69,6 +70,7 @@ const ConfigurationTabs = () => {
                         wizard
                     ),
                 },
+                { key: 'offsets', label: 'Offsets', children: <OffsetTrimTab /> },
                 { key: 'yaml', label: 'Manual Configuration', children: <ConfigurationPage /> },
             ]}
         />

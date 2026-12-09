@@ -9,8 +9,10 @@
  *
  * The robot stack treats `active.yaml` as the single source of truth for these
  * names; the LCP only reads them so user-facing copy matches what the pipeline
- * actually writes. Values are bare filenames — directories are fixed by repo
- * convention (`description/ros2_control/` and `config/`).
+ * actually writes. Values are bare filenames: the pipeline writes them to
+ * `~/.cache/lucy/robots/<robot_package>/generated/`, derived from `active.yaml`
+ * in `~/.local/share/lucy/robots/<robot_package>/hardware/`
+ * (lucy_config_generator.data_dir). Nothing is written into the robot package.
  */
 export interface GeneratedFileNames {
     ros2ControlXacro: string;

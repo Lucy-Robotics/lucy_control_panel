@@ -15,20 +15,12 @@ import { RosBridgeService } from '../ros.service.ts';
 import { Diagnostics } from '../../diagnostics.service.ts';
 
 export const COMMAND_DURATION_MS = 800;
-
-/** ROS time (sec + nsec) for trajectory header; from /clock when use_sim_time, else wall clock. */
-function getRosTimeNow(rosTime: { sec: number; nanosec: number } | null): { sec: number; nanosec: number } {
-  if (rosTime) return rosTime;
-  const t = Date.now();
-  return { sec: Math.floor(t / 1000), nanosec: (t % 1000) * 1e6 };
-}
+export const STREAM_DURATION_MS = 150;
 
 export class JointStateHandler {
   private static instance: JointStateHandler;
   private topicByTopicName: Map<string, ROSLIB.Topic> = new Map();
   private unsubscribeFromStatus: (() => void) | null = null;
-  private clockTopic: ROSLIB.Topic | null = null;
-  private lastClock: { sec: number; nanosec: number } | null = null;
   private controllerConfigs: ControllerJointConfig[];
   private jointMetaByName = new Map<string, JointConfigMeta>();
 
@@ -38,34 +30,12 @@ export class JointStateHandler {
     this.unsubscribeFromStatus = RosBridgeService.getInstance().onStatusChange((status) => {
       if (status === 'connected') {
         this.initializeTopics();
-        this.subscribeClock();
       } else if (status === 'disconnected') {
         this.topicByTopicName.forEach((t) => t.unsubscribe());
         this.topicByTopicName.clear();
-        if (this.clockTopic) {
-          this.clockTopic.unsubscribe();
-          this.clockTopic = null;
-        }
-        this.lastClock = null;
       }
     });
     this.initializeTopics();
-    if (RosBridgeService.getInstance().rosConnection) this.subscribeClock();
-  }
-
-  private subscribeClock() {
-    const ros = RosBridgeService.getInstance().rosConnection;
-    if (!ros) return;
-    if (this.clockTopic) this.clockTopic.unsubscribe();
-    this.clockTopic = new ROSLIB.Topic({
-      ros,
-      name: '/clock',
-      messageType: 'rosgraph_msgs/msg/Clock',
-    });
-    this.clockTopic.subscribe((msg: ROSLIB.Message) => {
-      const clock = (msg as unknown as { clock?: { sec: number; nanosec: number } }).clock;
-      if (clock) this.lastClock = clock;
-    });
   }
 
   private initializeTopics() {
@@ -212,7 +182,11 @@ export class JointStateHandler {
    * Positions are in radians.
    * Uses a small non-zero time_from_start (0.2s) so the controller accepts the goal (some drop points with t=0).
    */
-  publishJointStates(joints: JointControlState[], seedDurationMs?: number) {
+  streamJointStates(joints: JointControlState[]) {
+    this.publishJointStates(joints, undefined, STREAM_DURATION_MS);
+  }
+
+  publishJointStates(joints: JointControlState[], seedDurationMs?: number, durationMs = COMMAND_DURATION_MS) {
     const ros = RosBridgeService.getInstance().rosConnection;
     if (!ros) {
       console.warn('Cannot publish joint states: ROS connection not available');
@@ -243,11 +217,10 @@ export class JointStateHandler {
       if (!topic) continue;
       Diagnostics.record('command', 'slider', 'ok', `${names.length} joint(s) on ${cfg.defaultCategory}`);
       Diagnostics.record('command', 'converted', 'ok', 'servo rad -> URDF rad');
-      const stamp = seedDurationMs === undefined ? getRosTimeNow(this.lastClock) : { sec: 0, nanosec: 0 };
       const message = new ROSLIB.Message({
-        header: { stamp, frame_id: '' },
+        header: { stamp: { sec: 0, nanosec: 0 }, frame_id: '' },
         joint_names: names,
-        points: [{ positions, time_from_start: { sec: 0, nanosec: (seedDurationMs ?? COMMAND_DURATION_MS) * 1e6 } }],
+        points: [{ positions, time_from_start: { sec: 0, nanosec: (seedDurationMs ?? durationMs) * 1e6 } }],
       });
       topic.publish(message);
       Diagnostics.record('command', 'published', 'ok', `${names.length} joint(s) -> ${cfg.topic}`);

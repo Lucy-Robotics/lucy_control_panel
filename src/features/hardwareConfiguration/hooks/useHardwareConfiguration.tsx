@@ -5,7 +5,7 @@
 
 import { message } from 'antd';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useActiveHardwareRos } from '../../../contexts/ActiveHardwareRosContext.tsx';
+import { useActiveHardwareRos } from '../../../hooks/useActiveHardwareRos';
 import { useGazeboRunning } from '../../../hooks/useGazeboRunning.hook.ts';
 import { useRosConnection } from '../../../hooks/useRosConnection.hook.ts';
 import { HardwareConfigHandler } from '../../../Services/ros/handlers/HardwareConfig.handler.ts';
@@ -118,6 +118,7 @@ export function useHardwareConfiguration() {
         workflowRunning,
         workflowSteps,
         workflowOverallPercent,
+        workflowLogLines,
         workflowLastRunSucceeded,
         workflowLastRunDiff,
         runActivateWorkflow,
@@ -354,6 +355,7 @@ export function useHardwareConfiguration() {
         workflowRunning,
         workflowSteps,
         workflowOverallPercent,
+        workflowLogLines,
         workflowLastRunSucceeded,
         workflowLastRunDiff,
         gazeboRunning,

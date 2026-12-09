@@ -4,7 +4,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useActiveHardwareRos } from '../../../contexts/ActiveHardwareRosContext.tsx';
+import { useActiveHardwareRos } from '../../../hooks/useActiveHardwareRos';
 import { applyOffsetTrims, type AppliedTrims } from './applyOffsetTrims.ts';
 import {
     clampCorrection,

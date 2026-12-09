@@ -8,6 +8,7 @@ import { interfaceValuesByJoint, type DynamicJointState } from '../../../Utils/d
 import { loadsByJoint } from '../../../Utils/jointEffort.utils.ts';
 import { createTemperatureMedian, temperaturesByJoint } from '../../../Utils/jointTemperature.utils.ts';
 import { RosBridgeService } from '../ros.service.ts';
+import { whileHardware } from '../whileHardware.ts';
 
 type JointReadings = Map<string, number>;
 
@@ -18,15 +19,17 @@ function subscribeToDynamicJointStates<T>(
   const ros = RosBridgeService.getInstance().rosConnection;
   if (!ros) return () => { };
 
-  const topic = new ROSLIB.Topic({
-    ros,
-    name: '/dynamic_joint_states',
-    messageType: 'control_msgs/msg/DynamicJointState',
-    throttle_rate: 100,
-    queue_length: 1,
+  return whileHardware(() => {
+    const topic = new ROSLIB.Topic({
+      ros,
+      name: '/dynamic_joint_states',
+      messageType: 'control_msgs/msg/DynamicJointState',
+      throttle_rate: 100,
+      queue_length: 1,
+    });
+    topic.subscribe((msg: ROSLIB.Message) => callback(read(msg as unknown as DynamicJointState)));
+    return () => topic.unsubscribe();
   });
-  topic.subscribe((msg: ROSLIB.Message) => callback(read(msg as unknown as DynamicJointState)));
-  return () => topic.unsubscribe();
 }
 
 export const subscribeToJointTemperatures = (callback: (readings: JointReadings) => void) => {

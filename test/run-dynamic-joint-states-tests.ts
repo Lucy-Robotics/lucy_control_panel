@@ -9,6 +9,7 @@ import ROSLIB from 'roslib';
 
 const { RosBridgeService } = await import('../src/Services/ros/ros.service.ts');
 const { subscribeToJointTemperatures } = await import('../src/Services/ros/handlers/DynamicJointState.handler.ts');
+const { RobotDescriptionHandler } = await import('../src/Services/ros/handlers/RobotDescription.handler.ts');
 const { interfaceValuesByJoint } = await import('../src/Utils/dynamicJointState.utils.ts');
 const { useThrottledJointReadings } = await import('../src/hooks/useThrottledJointReadings.ts');
 
@@ -28,6 +29,27 @@ fakeRos.emit('/dynamic_joint_states', {
 assert.equal(temperatures.length, 1, 'each dynamic joint state yields one temperature reading');
 assert.equal(temperatures[0].size, 0, 'temperatures wait for a full median window');
 unsubscribe();
+
+const description = RobotDescriptionHandler.getInstance() as unknown as { setUrdf: (urdf: string | null) => void };
+const MOCK_URDF = '<robot><ros2_control><hardware><param name="publish_actuators">false</param></hardware></ros2_control></robot>';
+const HARDWARE_URDF = '<robot><ros2_control><hardware><param name="publish_actuators">true</param></hardware></ros2_control></robot>';
+const heard: Map<string, number>[] = [];
+const emitTemperature = () => fakeRos.emit('/dynamic_joint_states', {
+    joint_names: ['Pitch'],
+    interface_values: [{ interface_names: ['temperature'], values: [42] }],
+});
+description.setUrdf(MOCK_URDF);
+const stopMockReadings = subscribeToJointTemperatures((readings: Map<string, number>) => heard.push(readings));
+emitTemperature();
+assert.equal(heard.length, 0, 'mock hardware has no sensors, so the panel skips /dynamic_joint_states');
+description.setUrdf(HARDWARE_URDF);
+emitTemperature();
+assert.equal(heard.length, 1, 'switching to hardware starts the readings');
+description.setUrdf(MOCK_URDF);
+emitTemperature();
+assert.equal(heard.length, 1, 'switching back to mock hardware stops them');
+stopMockReadings();
+description.setUrdf(null);
 
 const state = {
     joint_names: ['Pitch'],

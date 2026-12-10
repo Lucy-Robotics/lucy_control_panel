@@ -10,7 +10,7 @@ import { HeaderHeightContext } from '../../contexts/HeaderHeightContext.ts';
 import './configurationTabs.css';
 import { HardwareConfigHandler } from '../../Services/ros/handlers/HardwareConfig.handler.ts';
 import { RosBridgeService } from '../../Services/ros/ros.service.ts';
-import { useActiveHardwareRos } from '../../contexts/ActiveHardwareRosContext.tsx';
+import { useActiveHardwareRos } from '../../hooks/useActiveHardwareRos';
 import { calibrationTeaser } from './calibration/calibrationTeaser.ts';
 import { CalibrationTeaserPage } from './calibration/CalibrationTeaserPage.tsx';
 import { CalibrationWizard } from './calibration/CalibrationWizard.tsx';

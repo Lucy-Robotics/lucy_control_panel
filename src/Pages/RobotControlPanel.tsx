@@ -589,23 +589,27 @@ export const RobotControlPanel: React.FC = () => {
         [joints],
     );
 
+    const withPose = useCallback(
+        (prevJoints: JointControlState[], poseJoints: Record<string, number>) =>
+            prevJoints.map((joint) => {
+                const jointRad = poseJoints[joint.name];
+                if (jointRad === undefined) return joint;
+                const mapping = actuatorMappingByJointRef.current.get(joint.name) ?? DEFAULT_ACTUATOR_MAPPING;
+                const value = clampServoRad(jointRadToServoRad(jointRad, mapping), joint.minValue, joint.maxValue);
+                return { ...joint, currentValue: value, targetValue: value };
+            }),
+        []
+    );
+
     const handleLoadPose = useCallback(
         (poseJoints: Record<string, number>, categoryOrder?: string[]) => {
-            setJoints((prevJoints) =>
-                prevJoints.map((joint) => {
-                    const jointRad = poseJoints[joint.name];
-                    if (jointRad === undefined) return joint;
-                    const mapping = actuatorMappingByJointRef.current.get(joint.name) ?? DEFAULT_ACTUATOR_MAPPING;
-                    const value = clampServoRad(jointRadToServoRad(jointRad, mapping), joint.minValue, joint.maxValue);
-                    return { ...joint, currentValue: value, targetValue: value };
-                })
-            );
+            setJoints((prevJoints) => withPose(prevJoints, poseJoints));
 
             if (categoryOrder) {
                 setCategoryOrder(categoryOrder);
             }
         },
-        []
+        [withPose]
     );
 
     const handleStopAnimation = useCallback(() => {
@@ -655,7 +659,12 @@ export const RobotControlPanel: React.FC = () => {
         let currentIndex = 0;
         let completedLoops = 0;
         const playNextFrame = () => {
-            handleLoadPose(poses[currentIndex].joints);
+            const { joints: poseJoints } = poses[currentIndex];
+            handleLoadPose(poseJoints);
+            // A slow render can delay the periodic publish past this pose's turn.
+            if (isSendingRef.current) {
+                JointStateHandler.getInstance().publishJointStates(withPose(jointsRef.current, poseJoints));
+            }
             currentIndex++;
 
             if (currentIndex >= poses.length) {
@@ -678,7 +687,7 @@ export const RobotControlPanel: React.FC = () => {
         };
 
         playNextFrame();
-    }, [isAnimating, handleLoadPose, handleStopAnimation]);
+    }, [isAnimating, handleLoadPose, handleStopAnimation, withPose]);
 
     usePublishTargetPose(jointMoveStore, joints, isSending);
 
